@@ -24,7 +24,7 @@ LangTransly is a simple and accessible language translation application built wi
 ## Project Structure
 
 ```text
-CodeAlpha_Language_Translation_Tool/
+CodeAlpha_LanguageTranslator/
 ├── app.py
 ├── translator.py
 ├── requirements.txt
@@ -52,19 +52,19 @@ cd CodeAlpha_LanguageTranslator
 python -m venv .venv
 ```
 
-Activate it in Windows PowerShell:
+4. Activate it in Windows PowerShell:
 
 ```powershell
 .venv\Scripts\Activate.ps1
 ```
 
-4. Install dependencies:
+5. Install dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-5. Run the application:
+6. Run the application:
 
 ```bash
 streamlit run app.py
