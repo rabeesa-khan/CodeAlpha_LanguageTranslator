@@ -6,6 +6,7 @@ from translator import translate_text
 
 st.set_page_config(
     page_title="LangTransly | Language Assistant",
+    page_icon="L",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
@@ -50,165 +51,198 @@ defaults = {
     "input_text": "",
     "source_lang": "en",
     "target_lang": "ur",
-    "last_source": "",
-    "last_target": "",
-    "last_input": ""
 }
 
 for key, value in defaults.items():
     if key not in st.session_state:
         st.session_state[key] = value
 
+
+# ---------------- CALLBACKS ----------------
+
+def clear_translation():
+    st.session_state.translated_text = ""
+
+
+def swap_languages():
+    old_source = st.session_state.source_lang
+    st.session_state.source_lang = st.session_state.target_lang
+    st.session_state.target_lang = old_source
+    st.session_state.translated_text = ""
+
+
 # ---------------- CUSTOM CSS ----------------
 
 st.markdown("""
 <style>
-
-/* App background */
+/* Overall page */
 .stApp {
     background: #f7f5f2;
-    color: #292333;
+    color: #302b35;
 }
 
-/* Main width */
 .block-container {
-    max-width: 1180px;
-    padding-top: 2rem;
-    padding-bottom: 3rem;
+    max-width: 1120px;
+    padding-top: 2.6rem;
+    padding-bottom: 2.5rem;
 }
 
-/* Main heading */
+/* Typography */
 h1 {
-    color: #60458c !important;
-    font-size: 2.5rem !important;
-    font-weight: 750 !important;
+    color: #55416f !important;
+    font-size: 2.45rem !important;
+    font-weight: 700 !important;
+    letter-spacing: -1.2px;
+    margin-bottom: 0.2rem !important;
 }
 
 h2, h3 {
-    color: #49336d !important;
+    color: #49385c !important;
+    letter-spacing: -0.35px;
 }
 
-/* Subtitle */
+p, label, .stCaption {
+    color: #625d66;
+}
+
 .subtitle {
-    color: #777080;
-    font-size: 1rem;
-    margin-top: -12px;
-    margin-bottom: 24px;
+    color: #77717b;
+    font-size: 0.98rem;
+    margin-top: 0.25rem;
+    margin-bottom: 1.7rem;
 }
 
-/* Section labels */
 .section-label {
-    color: #60458c;
-    font-size: 0.85rem;
+    color: #655078;
+    font-size: 0.76rem;
     font-weight: 700;
-    letter-spacing: 0.04em;
-    margin-bottom: 8px;
+    letter-spacing: 0.075em;
+    margin-bottom: 0.55rem;
 }
 
-/* Translation panels */
+/* Dividers */
+hr {
+    border-color: #e3ded8 !important;
+    margin-top: 1.4rem !important;
+    margin-bottom: 1.4rem !important;
+}
+
+/* Panels */
 div[data-testid="stVerticalBlockBorderWrapper"] {
     background: #fffdfa;
-    border: 1px solid #e6deed;
-    border-radius: 16px;
-    padding: 16px;
+    border: 1px solid #e7e1da;
+    border-radius: 13px;
 }
 
 /* Text areas */
 .stTextArea textarea {
     background: #fffdfa !important;
-    border: 1px solid #ded5e8 !important;
-    border-radius: 12px !important;
-    color: #292333 !important;
-    font-size: 1rem !important;
-    line-height: 1.6 !important;
+    color: #302b35 !important;
+    border: 1px solid #ded8e2 !important;
+    border-radius: 9px !important;
+    font-size: 0.96rem !important;
+    line-height: 1.65 !important;
+    padding: 0.85rem !important;
 }
 
-/* Select boxes */
+.stTextArea textarea:focus {
+    border-color: #8a75a0 !important;
+    box-shadow: 0 0 0 1px #8a75a0 !important;
+}
+
+/* Language selectors */
 .stSelectbox div[data-baseweb="select"] {
     background: #fffdfa;
-    border-radius: 10px;
+    border-radius: 8px;
 }
 
 /* Buttons */
 .stButton > button {
-    background: #60458c;
-    color: white;
-    border: 1px solid #60458c;
-    border-radius: 10px;
+    border-radius: 8px;
     min-height: 42px;
     font-weight: 600;
-    transition: 0.2s ease;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.stButton > button:hover {
-    background: #49336d;
-    color: white;
-    border-color: #49336d;
+.stButton > button[kind="primary"] {
+    background: #604b78;
+    border: 1px solid #604b78;
+    color: #ffffff;
 }
 
-/* Secondary buttons */
-button[kind="secondary"] {
-    background: #eee8f5;
-    color: #60458c;
-    border-color: #ded5e8;
+.stButton > button[kind="primary"]:hover {
+    background: #4e3c63;
+    border-color: #4e3c63;
+    color: #ffffff;
 }
 
-/* Dividers */
-hr {
-    border-color: #e5ddeb;
+.stButton > button[kind="secondary"] {
+    background: #f0ebf3;
+    border: 1px solid #e0d7e8;
+    color: #59456e;
 }
 
-/* History expanders */
+.stButton > button[kind="secondary"]:hover {
+    background: #e8e0ed;
+    border-color: #cfc1dc;
+    color: #49385c;
+}
+
+/* Translation result copy area */
+div[data-testid="stCode"] {
+    border: 1px solid #e7e1da;
+    border-radius: 8px;
+}
+
+/* History */
 div[data-testid="stExpander"] {
     background: #fffdfa;
-    border: 1px solid #e6deed;
-    border-radius: 12px;
+    border: 1px solid #e7e1da;
+    border-radius: 9px;
 }
 
-/* Success and info messages */
+/* Alerts */
 div[data-testid="stAlert"] {
-    border-radius: 12px;
+    border-radius: 9px;
 }
 
 /* Footer */
 .custom-footer {
     text-align: center;
-    color: #81788b;
-    font-size: 0.82rem;
-    padding: 18px 0 5px;
+    color: #89828b;
+    font-size: 0.8rem;
+    line-height: 1.8;
+    padding-top: 0.5rem;
 }
 
-/* Hide default menu and footer */
+/* Hide Streamlit chrome */
 #MainMenu,
 footer,
 [data-testid="stStatusWidget"] {
     display: none;
 }
 
-/* Responsive layout */
+/* Responsive */
 @media (max-width: 700px) {
     .block-container {
-        padding: 1rem 1rem 2rem;
+        padding: 1.2rem 1rem 2rem;
     }
 
     h1 {
         font-size: 2rem !important;
     }
 }
-
 </style>
 """, unsafe_allow_html=True)
+
 
 # ---------------- HEADER ----------------
 
 st.markdown(
     """
-    <div>
-        <h1> LangTransly</h1>
-        <div class="subtitle">
-            Translate beyond language barriers.
-            Simple, fast and accessible translation.
-        </div>
+    <h1>LangTransly</h1>
+    <div class="subtitle">
+        Translate beyond language barriers. Simple, fast and accessible.
     </div>
     """,
     unsafe_allow_html=True
@@ -216,44 +250,50 @@ st.markdown(
 
 st.divider()
 
+
 # ---------------- LANGUAGE SELECTION ----------------
 
 st.markdown(
-    '<div class="section-label">CHOOSE LANGUAGES</div>',
+    '<div class="section-label">LANGUAGE SETTINGS</div>',
     unsafe_allow_html=True
 )
 
-source_col, swap_col, target_col = st.columns([5, 1, 5])
+with st.container(border=True):
+    source_col, swap_col, target_col = st.columns([5, 0.8, 5])
 
-with source_col:
-    st.selectbox(
-        "Translate from",
-        options=list(LANGUAGES.keys()),
-        format_func=lambda code: LANGUAGES[code],
-        key="source_lang"
-    )
+    with source_col:
+        st.selectbox(
+            "Translate from",
+            options=list(LANGUAGES.keys()),
+            format_func=lambda code: LANGUAGES[code],
+            key="source_lang",
+            on_change=clear_translation
+        )
 
-with swap_col:
-    st.write("")
-    st.write("")
-    if st.button("⇄", use_container_width=True, help="Swap languages"):
-        old_source = st.session_state.source_lang
-        st.session_state.source_lang = st.session_state.target_lang
-        st.session_state.target_lang = old_source
-        st.session_state.translated_text = ""
-        st.rerun()
+    with swap_col:
+        st.write("")
+        st.write("")
+        st.button(
+            "⇄",
+            key="swap_languages",
+            help="Swap source and target languages",
+            use_container_width=True,
+            on_click=swap_languages
+        )
 
-with target_col:
-    st.selectbox(
-        "Translate to",
-        options=list(LANGUAGES.keys()),
-        format_func=lambda code: LANGUAGES[code],
-        key="target_lang"
-    )
+    with target_col:
+        st.selectbox(
+            "Translate to",
+            options=list(LANGUAGES.keys()),
+            format_func=lambda code: LANGUAGES[code],
+            key="target_lang",
+            on_change=clear_translation
+        )
 
-st.divider()
 
 # ---------------- TRANSLATION WORKSPACE ----------------
+
+st.write("")
 
 input_col, output_col = st.columns(2, gap="large")
 
@@ -263,15 +303,18 @@ with input_col:
         unsafe_allow_html=True
     )
 
-    input_text = st.text_area(
-        "Enter your text",
-        key="input_text",
-        height=230,
-        placeholder="Type or paste your text here...",
-        label_visibility="collapsed"
-    )
+    with st.container(border=True):
+        input_text = st.text_area(
+            "Enter your text",
+            key="input_text",
+            height=245,
+            placeholder="Type or paste your text here...",
+            label_visibility="collapsed",
+            on_change=clear_translation
+        )
 
-    st.caption(f"Characters: {len(input_text)}")
+        st.caption(f"{len(input_text)} characters")
+
 
 with output_col:
     st.markdown(
@@ -279,36 +322,34 @@ with output_col:
         unsafe_allow_html=True
     )
 
-    if st.session_state.translated_text:
-        st.text_area(
-            "Translated result",
-            value=st.session_state.translated_text,
-            height=230,
-            disabled=True,
-            label_visibility="collapsed"
-        )
-    else:
-        st.text_area(
-            "Translated result",
-            value="Your translation will appear here...",
-            height=230,
-            disabled=True,
-            label_visibility="collapsed"
-        )
+    with st.container(border=True):
+        if st.session_state.translated_text:
+            st.code(
+                st.session_state.translated_text,
+                language=None,
+                wrap_lines=True
+            )
+            st.caption("Use the copy icon in the result box to copy the translation.")
+        else:
+            st.text_area(
+                "Translation result",
+                value="Your translation will appear here.",
+                height=245,
+                disabled=True,
+                label_visibility="collapsed"
+            )
+            st.caption("Your translated text will appear here.")
 
-    if st.session_state.translated_text:
-        st.caption("Copy your translation:")
-        st.code(
-            st.session_state.translated_text,
-            language=None
-        )
 
 # ---------------- TRANSLATE ACTION ----------------
 
 st.write("")
 
-if st.button("  Translate Text", use_container_width=True):
-
+if st.button(
+    "Translate text",
+    type="primary",
+    use_container_width=True
+):
     source_lang = st.session_state.source_lang
     target_lang = st.session_state.target_lang
     input_text = st.session_state.input_text
@@ -321,8 +362,7 @@ if st.button("  Translate Text", use_container_width=True):
 
     else:
         try:
-            with st.spinner("Translating your text..."):
-
+            with st.spinner("Translating..."):
                 result = translate_text(
                     input_text,
                     source_lang,
@@ -330,9 +370,6 @@ if st.button("  Translate Text", use_container_width=True):
                 )
 
             st.session_state.translated_text = result
-            st.session_state.last_input = input_text
-            st.session_state.last_source = source_lang
-            st.session_state.last_target = target_lang
 
             st.session_state.history.insert(
                 0,
@@ -346,41 +383,42 @@ if st.button("  Translate Text", use_container_width=True):
 
             st.session_state.history = st.session_state.history[:10]
 
-            st.success("Translation completed successfully!")
             st.rerun()
 
         except (ValueError, RuntimeError) as error:
             st.error(str(error))
 
-        except Exception as error:
-            st.error(f"Something went wrong: {error}")
+        except Exception:
+            st.error("Something went wrong. Please try again.")
+
 
 # ---------------- RECENT TRANSLATIONS ----------------
 
 st.divider()
 
-st.subheader(" Recent Translations")
+st.subheader("Recent translations")
+st.caption("Your latest translations in this session.")
 
 if st.session_state.history:
-
     for index, item in enumerate(st.session_state.history):
-
         with st.expander(
             f"{item['source']}  →  {item['target']}"
         ):
             st.markdown("**Original text**")
             st.write(item["original"])
 
-            st.markdown("**Translated text**")
+            st.markdown("**Translation**")
             st.write(item["translated"])
 
 else:
-    st.info("Your recent translations will appear here.")
+    st.caption("No translations yet. Your recent translations will appear here.")
 
 if st.session_state.history:
-    if st.button(" Clear Translation History"):
+    st.write("")
+    if st.button("Clear translation history", type="secondary"):
         st.session_state.history = []
         st.rerun()
+
 
 # ---------------- FOOTER ----------------
 
@@ -389,9 +427,8 @@ st.divider()
 st.markdown(
     """
     <div class="custom-footer">
-        Built with Python, Streamlit & MyMemory REST API
-        <br><br>
-         LangTransly | Language Assistant
+        Built with Python, Streamlit and MyMemory REST API<br>
+        LangTransly · Language Assistant
     </div>
     """,
     unsafe_allow_html=True
