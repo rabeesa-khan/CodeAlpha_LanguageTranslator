@@ -85,7 +85,7 @@ The application can be deployed using Streamlit Community Cloud by connecting th
 **Rabeesa Khan**
 
 GitHub: [@rabeesa-khan](https://github.com/rabeesa-khan)
-
+Live Demo: [LangTransly](https://codealpha-langtransly.streamlit.app/)
 ---
 
 Built as part of the **CodeAlpha AI Internship — Language Translation Tool Task**.
